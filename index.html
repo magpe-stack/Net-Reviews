@@ -25,8 +25,48 @@
   <div class="top-actions">
     <span id="netState" class="net-state" title="Estado de rede informado pelo navegador"><i></i><span>Online</span></span>
     <button id="btnInstall" class="btn small" hidden>Instalar app</button>
+    <button id="btnMenu" class="menu-toggle" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel" title="Menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
   </div>
 </header>
+
+<!-- MENU HAMBÚRGUER: 4 pares semânticos, só ícones -->
+<div id="menuBackdrop" class="menu-backdrop" hidden></div>
+<nav id="menuPanel" class="menu-panel" aria-label="Menu principal" hidden>
+  <div class="menu-grid">
+    <!-- Par 1: arquivo -->
+    <button id="btnSave" class="mbtn" aria-label="Salvar" title="Salvar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3"/><path d="M8 21v-7h8v7"/></svg>
+    </button>
+    <button id="btnOpen" class="mbtn" aria-label="Abrir" title="Abrir">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H3z"/><path d="M3 10h19l-2 8a2 2 0 0 1-2 1.5H5A2 2 0 0 1 3 18z"/></svg>
+    </button>
+    <!-- Par 2: tela -->
+    <button id="btnFullscreen" class="mbtn" aria-label="Tela cheia" title="Tela cheia">
+      <svg class="ic-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <svg class="ic-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    </button>
+    <button id="btnTheme" class="mbtn" aria-label="Modo claro / escuro" title="Modo claro / escuro">
+      <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+      <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+    </button>
+    <!-- Par 3: configuração -->
+    <button id="btnProfiles" class="mbtn" aria-label="Perfis" title="Perfis">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+    </button>
+    <button id="btnServers" class="mbtn" aria-label="Servidores" title="Servidores">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6.5" rx="2"/><rect x="3" y="13.5" width="18" height="6.5" rx="2"/><path d="M7 7.25h.01M7 16.75h.01"/></svg>
+    </button>
+    <!-- Par 4: ajuda -->
+    <a id="lnkGithub" class="mbtn" href="https://github.com/magpe-stack/Net-Reviews" target="_blank" rel="noopener noreferrer" aria-label="GitHub (código do projeto)" title="GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.5 1.5-4.5-2-6.5-2.5M15.5 21v-3.2a2.8 2.8 0 0 0-.8-2.2c2.7-.3 5.500-1.300 5.500-6a4.700 4.700 0 0 0-1.300-3.300 4.400 4.400 0 0 0-.1-3.300s-1-.3-3.400 1.300a11.700 11.700 0 0 0-6.200 0C6.800 2.700 5.800 3 5.800 3a4.400 4.400 0 0 0-.1 3.300A4.700 4.700 0 0 0 4.400 9.600c0 4.700 2.800 5.700 5.500 6a2.800 2.800 0 0 0-.8 2.200V21"/></svg>
+    </a>
+    <a id="lnkManual" class="mbtn" href="https://github.com/magpe-stack/Net-Reviews/blob/main/README.md" target="_blank" rel="noopener noreferrer" aria-label="Manual (README)" title="Manual">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.500 2.500 0 0 1 6.500 3H20v15H6.500A2.500 2.500 0 0 0 4 20.500z"/><path d="M4 20.500A2.500 2.500 0 0 0 6.500 23H20v-5"/><path d="M9 8h7M9 12h5"/></svg>
+    </a>
+  </div>
+</nav>
 
 <main class="layout">
 
@@ -52,12 +92,6 @@
   <!-- CONTROLES -->
   <section class="card controls">
     <button id="btnRun" class="btn primary big">▶ Iniciar</button>
-    <div class="ctrl-grid">
-      <button id="btnSave" class="btn">💾 Salvar</button>
-      <button id="btnOpen" class="btn">📂 Abrir</button>
-      <button id="btnProfiles" class="btn">👤 Perfis</button>
-      <button id="btnServers" class="btn">🌐 Servidores</button>
-    </div>
     <label class="field">
       <span>Perfil ativo</span>
       <select id="profileSelect"></select>

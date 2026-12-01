@@ -9,6 +9,7 @@ const APP_NAME = 'NetReviews';
 const APP_SLUG = 'netreviews';
 const SCHEMA = 1;
 const LS_CONFIG = 'netreviews:config:v1';
+const LS_THEME = 'netreviews:theme:v1';
 const LS_RECORDS = 'netreviews:records:v1'; // usado só se IndexedDB estiver indisponível
 const CHART_POINTS = 60;
 const HISTORY_ROWS = 30;
@@ -904,9 +905,78 @@ function toast(msg, ms = 3500) {
 }
 
 // ============================================================
+// Menu hambúrguer, tema e tela cheia
+// ============================================================
+const menuEls = () => ({ btn: $('#btnMenu'), panel: $('#menuPanel'), back: $('#menuBackdrop') });
+function setMenu(open) {
+  const { btn, panel, back } = menuEls();
+  panel.hidden = !open; back.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) panel.querySelector('.mbtn').focus();
+}
+const menuOpen = () => !menuEls().panel.hidden;
+
+const sysDark = () => !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+function effectiveTheme() {
+  const t = document.documentElement.dataset.theme;
+  return t === 'dark' || t === 'light' ? t : (sysDark() ? 'dark' : 'light');
+}
+function applyTheme(t) { // t: 'light' | 'dark' | null (seguir o sistema)
+  const r = document.documentElement;
+  if (t) r.dataset.theme = t; else delete r.dataset.theme;
+  const eff = effectiveTheme();
+  r.dataset.eff = eff;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = eff === 'dark' ? '#0b1120' : '#2563eb';
+  drawChart();
+}
+function loadTheme() {
+  let t = null;
+  try { t = localStorage.getItem(LS_THEME); } catch {}
+  applyTheme(t === 'light' || t === 'dark' ? t : null);
+}
+function toggleTheme() {
+  const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(LS_THEME, next); } catch {}
+  applyTheme(next);
+}
+
+const fsEnabled = () => document.fullscreenEnabled || document.webkitFullscreenEnabled;
+async function toggleFullscreen() {
+  const d = document, el = d.documentElement;
+  const on = d.fullscreenElement || d.webkitFullscreenElement;
+  try {
+    if (on) await (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else if (fsEnabled()) await (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    else toast('Este navegador não oferece tela cheia. Instale o app na tela inicial para abrir sem barras.', 5000);
+  } catch { toast('Não foi possível entrar em tela cheia.'); }
+}
+function renderFullscreen() {
+  const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  document.documentElement.classList.toggle('is-fullscreen', on);
+  const b = $('#btnFullscreen');
+  const label = on ? 'Sair da tela cheia' : 'Tela cheia';
+  b.title = label; b.setAttribute('aria-label', label);
+}
+
+// ============================================================
 // Eventos
 // ============================================================
 function bindUI() {
+  // Menu
+  $('#btnMenu').addEventListener('click', () => setMenu(!menuOpen()));
+  $('#menuBackdrop').addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen()) { setMenu(false); $('#btnMenu').focus(); } });
+  // qualquer item do menu (exceto tema e tela cheia) fecha o painel
+  $('#menuPanel').addEventListener('click', e => {
+    const b = e.target.closest('.mbtn'); if (!b) return;
+    if (b.id !== 'btnTheme' && b.id !== 'btnFullscreen') setMenu(false);
+  });
+  $('#btnTheme').addEventListener('click', toggleTheme);
+  $('#btnFullscreen').addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', renderFullscreen);
+  document.addEventListener('webkitfullscreenchange', renderFullscreen);
+
   $('#btnRun').addEventListener('click', () => (S.running ? pause() : start()));
   $('#btnSave').addEventListener('click', doSave);
   $('#btnOpen').addEventListener('click', () => $('#fileInput').click());
@@ -1013,14 +1083,16 @@ function bindUI() {
 
   if ('ResizeObserver' in window) new ResizeObserver(() => drawChart()).observe($('#chart'));
   else window.addEventListener('resize', drawChart);
-  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', drawChart);
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => applyTheme(document.documentElement.dataset.theme || null));
 }
 
 // ============================================================
 // Inicialização
 // ============================================================
 async function init() {
+  loadTheme();
   bindUI();
+  renderFullscreen();
   renderNet();
   renderRun();
   renderAll();

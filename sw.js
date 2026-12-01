@@ -1,5 +1,5 @@
 /* NetReviews — service worker (interface offline) */
-const CACHE = 'netreviews-v1';
+const CACHE = 'netreviews-v2';
 const ASSETS = [
   './',
   './index.html',
