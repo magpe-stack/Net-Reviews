@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NetReviews</title>
+  <meta name="description" content="NetReviews — monitor contínuo da qualidade da sua conexão de internet.">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NetReviews">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon.svg" alt="" width="30" height="30">
+    <span>NetReviews</span>
+  </div>
+  <div class="top-actions">
+    <span id="netState" class="net-state" title="Estado de rede informado pelo navegador"><i></i><span>Online</span></span>
+    <button id="btnInstall" class="btn small" hidden>Instalar app</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- NOTA -->
+  <section class="card score-card" id="scoreCard" data-level="none">
+    <div class="score-top">
+      <span class="pill">Perfil: <strong id="activeProfileName">–</strong></span>
+      <span class="pill run-pill" id="runPill">Pausado</span>
+    </div>
+    <div class="score-main">
+      <div class="score-value" id="scoreValue" aria-live="polite">–</div>
+      <div class="score-label" id="scoreLabel">Aguardando medições</div>
+    </div>
+    <div class="score-bar"><span id="scoreBarFill"></span></div>
+    <dl class="stats">
+      <div><dt>Latência</dt><dd id="statLat">–</dd></div>
+      <div><dt>Perda</dt><dd id="statLoss">–</dd></div>
+      <div><dt>Jitter</dt><dd id="statJit">–</dd></div>
+      <div><dt>Média hoje</dt><dd id="statDay">–</dd></div>
+    </dl>
+  </section>
+
+  <!-- CONTROLES -->
+  <section class="card controls">
+    <button id="btnRun" class="btn primary big">▶ Iniciar</button>
+    <div class="ctrl-grid">
+      <button id="btnSave" class="btn">💾 Salvar</button>
+      <button id="btnOpen" class="btn">📂 Abrir</button>
+      <button id="btnProfiles" class="btn">👤 Perfis</button>
+      <button id="btnServers" class="btn">🌐 Servidores</button>
+    </div>
+    <label class="field">
+      <span>Perfil ativo</span>
+      <select id="profileSelect"></select>
+    </label>
+    <button id="btnSettings" class="btn ghost">⚙️ Ajustes (pasta de salvamento, formato, cadência)</button>
+    <p class="save-hint" id="saveHint"></p>
+    <input type="file" id="fileInput" accept=".json,.csv,application/json,text/csv" hidden>
+  </section>
+
+  <!-- AGORA -->
+  <section class="card now-card">
+    <h2>Agora</h2>
+    <div class="now-grid">
+      <div class="now-box">
+        <span class="k">Testando agora</span>
+        <strong id="nowServer">–</strong>
+        <small id="nowHost">&nbsp;</small>
+      </div>
+      <div class="now-box">
+        <span class="k">Próxima medição</span>
+        <strong id="nowNext">–</strong>
+        <small id="nowNextServer">&nbsp;</small>
+      </div>
+      <div class="now-box">
+        <span class="k">Este servidor volta em</span>
+        <strong id="nowBack">–</strong>
+        <small id="nowCycle">&nbsp;</small>
+      </div>
+    </div>
+    <div class="progress"><span id="nextBar"></span></div>
+    <ol class="queue" id="queueList"></ol>
+  </section>
+
+  <!-- GRÁFICO -->
+  <section class="card chart-card">
+    <h2>Latência e nota <small>últimas 60 medições do perfil</small></h2>
+    <canvas id="chart"></canvas>
+    <div class="legend">
+      <span><i class="lg-bar"></i>Latência (ms, eixo esquerdo)</span>
+      <span><i class="lg-line"></i>Nota (eixo direito)</span>
+      <span><i class="lg-fail"></i>Falha / timeout</span>
+    </div>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section class="card history-card">
+    <h2>Histórico recente</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Hora</th><th>Servidor</th><th class="num">Latência</th><th>Status</th><th class="num">Nota</th></tr></thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+    <p class="muted" id="histCount"></p>
+  </section>
+
+</main>
+
+<!-- DIÁLOGO: PERFIS -->
+<dialog id="dlgProfiles" class="dlg">
+  <form method="dialog" class="dlg-head"><h3>Perfis de conexão</h3><button class="icon-btn" aria-label="Fechar">✕</button></form>
+  <div class="dlg-body">
+    <ul id="profileList" class="plist"></ul>
+    <form id="formAddProfile" class="row-form">
+      <input id="newProfileName" placeholder="Ex.: Trabalho, 4G/5G Rua, Café" maxlength="40" required>
+      <button class="btn primary">Adicionar</button>
+    </form>
+    <p class="muted">Para renomear, edite o nome e saia do campo. Excluir um perfil apaga as medições dele neste aparelho.</p>
+  </div>
+</dialog>
+
+<!-- DIÁLOGO: SERVIDORES -->
+<dialog id="dlgServers" class="dlg wide">
+  <form method="dialog" class="dlg-head"><h3>Servidores / endpoints</h3><button class="icon-btn" aria-label="Fechar">✕</button></form>
+  <div class="dlg-body">
+    <p class="muted" id="serverInfo"></p>
+    <div id="serverList" class="slist"></div>
+    <div class="dlg-actions">
+      <button id="btnAddServer" class="btn">+ Adicionar</button>
+      <button id="btnResetServers" class="btn ghost">Restaurar padrões</button>
+      <span class="spacer"></span>
+      <button id="btnSaveServers" class="btn primary">Aplicar</button>
+    </div>
+    <p class="muted">Use URLs HTTPS leves (favicon, <code>generate_204</code>, <code>cdn-cgi/trace</code>). A latência é medida pelo tempo de resposta HTTP, já que navegadores não fazem ping ICMP.</p>
+  </div>
+</dialog>
+
+<!-- DIÁLOGO: AJUSTES -->
+<dialog id="dlgSettings" class="dlg">
+  <form method="dialog" class="dlg-head"><h3>Ajustes</h3><button class="icon-btn" aria-label="Fechar">✕</button></form>
+  <div class="dlg-body settings">
+    <label class="field"><span>Cadência</span>
+      <select id="setCadence">
+        <option value="auto">Automática — cada servidor 1× por minuto</option>
+        <option value="fixed5">Fixa — 1 medição a cada 5 s</option>
+      </select>
+    </label>
+    <label class="field"><span>Timeout por medição (ms)</span>
+      <input id="setTimeout" type="number" min="500" max="10000" step="250">
+    </label>
+    <label class="field"><span>Formato ao salvar</span>
+      <select id="setFormat">
+        <option value="json">JSON</option>
+        <option value="csv">CSV (separador ;)</option>
+        <option value="both">JSON + CSV</option>
+      </select>
+    </label>
+    <label class="field"><span>O que salvar</span>
+      <select id="setScope">
+        <option value="profile">Somente o perfil ativo (arquivo com _perfil)</option>
+        <option value="all">Todos os perfis</option>
+      </select>
+    </label>
+    <label class="field"><span>Manter histórico local por (dias)</span>
+      <input id="setRetention" type="number" min="1" max="365" step="1">
+    </label>
+    <label class="check"><input id="setWake" type="checkbox"> Manter a tela ligada enquanto monitora</label>
+
+    <div class="folder-box">
+      <span class="k">Pasta de salvamento</span>
+      <strong id="folderName">Downloads do navegador</strong>
+      <p class="muted" id="folderHelp"></p>
+      <div class="dlg-actions">
+        <button id="btnPickFolder" class="btn">Escolher pasta</button>
+        <button id="btnClearFolder" class="btn ghost">Usar downloads</button>
+      </div>
+    </div>
+
+    <button id="btnClearHistory" class="btn danger">Apagar histórico do perfil ativo</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
